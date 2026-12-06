@@ -1,0 +1,73 @@
+/* Interior templates use the type, spacing, rules and rectangular images of the journal front. */
+.skip {position:absolute;left:var(--margin);top:0;z-index:5;transform:translateY(-120%);background:var(--ink);color:var(--bg);padding:12px}
+.skip:focus {transform:none}
+:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.site-header.container {padding-inline:var(--margin)}
+.btn-subscribe {display:block}
+.interior, .archive-section {padding-bottom:64px}
+.archive-section.sect {margin-inline:auto}
+.actions {display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.footer-wordmark {position:static;order:2;margin:32px 0 0}
+.footer-legal {order:3}
+.crumb,.meta,.byline,.chips,.topicbar,.pager,.searchfilters {display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.crumb,.meta,.byline,.note,figcaption,.credit {font-size:14px;line-height:1.45;letter-spacing:0}
+.crumb {padding:20px 0;border-top:1px solid var(--rule)}
+.crumb a:after {content:" /";padding-left:12px}
+.pagehead,.storyhead {margin:56px 0 42px;max-width:980px}
+h1,h2,h3,p,figure {overflow-wrap:break-word}
+.pagehead h1,.storyhead h1,.homecopy h1 {font:400 clamp(42px,6.6vw,96px)/1 var(--font-serif);letter-spacing:-.045em;margin:12px 0 20px}
+.summary,.homecopy p,.utility p,.reading p,.brief p {line-height:1.52}
+.summary {max-width:72ch}
+.sect {margin:64px 0}
+.secthead {display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid var(--rule);padding:18px 0 24px}
+.secthead h2,.utility h2,.band h2,.brief h2,.specimen h2,.reading h2 {
+  font:400 clamp(32px,3.8vw,52px)/1.07 var(--font-serif);letter-spacing:-.035em;margin:0
+}
+.secthead small {white-space:nowrap;font-size:14px}
+.grid,.citygrid,.topicdirectory {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px var(--gutter)}
+.card {min-width:0}
+.card img {width:100%;aspect-ratio:437/333;object-fit:cover}
+.card h2,.card h3 {font:400 20px/1.23 var(--font-sans);letter-spacing:-.5px;margin:12px 0}
+.card p,.citytile span {line-height:1.45}
+.meta {margin:18px 0 0}.meta .sep {width:3px;height:3px;background:var(--ink);border-radius:50%}
+.citygrid,.topicdirectory {gap:0 var(--gutter)}
+.citytile {display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--rule);padding:24px 0}
+.citytile b,.hit h2 {font:400 clamp(27px,3vw,42px)/1.1 var(--font-serif);letter-spacing:-.03em}
+.topicbar,.chips,.pager {margin:24px 0}
+.topicbar a,.chip,.pager a,.pager strong {border:1px solid var(--rule);border-radius:100px;padding:8px 16px;font-size:16px}
+.pager strong,.topicbar .active {background:var(--ink);color:var(--bg)}
+.storygrid {display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,790px) minmax(0,.35fr);gap:var(--gutter);align-items:start}
+.toc {position:sticky;top:24px;border-top:1px solid var(--rule);padding-top:16px;font-size:16px}
+.toc nav {display:grid;gap:12px;margin:18px 0}
+.reading {line-height:1.55;min-width:0}
+.reading section {margin:48px 0;scroll-margin-top:24px}
+.reading figure {margin:0}.reading img {width:100%;height:auto}
+figcaption {margin:10px 0 20px}
+.reading ul {padding-left:1.35em}
+.colors {display:flex;height:90px}.colors span {flex:1}
+.tablewrap {width:100%;overflow-x:auto}
+table {border-collapse:collapse;font:inherit;width:100%}td,th {border-bottom:1px solid var(--rule);text-align:left;padding:10px;vertical-align:top}
+.tip,.band,.brief,.utility,.searchform {border:1px solid var(--rule);padding:clamp(16px,3vw,40px);margin:32px 0}
+.band {display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brief,.utility {max-width:830px}.utility h2:not(:first-child) {margin-top:32px}
+.brief label,.utility label,.searchform label {display:block;margin:16px 0 4px}
+.brief select,.brief textarea,.utility input,.searchform input,.searchform select,.searchfilters button {
+  font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--rule);padding:10px;width:100%;border-radius:0
+}
+.brief textarea {min-height:96px}.searchfilters {align-items:end}.searchfilters button {width:auto;cursor:pointer}
+.hit {border-top:1px solid var(--rule);padding:12px 0}.hit h2 {margin:12px 0}
+.btn {display:inline-block;background:var(--ink);color:var(--bg);border:1px solid var(--ink);border-radius:3px;padding:12px 18px;font:inherit;cursor:pointer}
+.btn[hidden] {display:none}
+.homehero,.specimen {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:var(--gutter);margin:32px 0}
+.homehero img,.specimen img {width:100%;height:auto}
+.buttonline {margin:28px 0}
+.interior a:hover,.archive-section a:hover,.hero-lead a:hover,.basics-card:hover .basics-caption,.site-footer a:hover {text-decoration:underline}
+.reading section a,.credit a,.byline a,.toc a,.utility p a,.hero-lead a {text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.storygrid {grid-template-columns:minmax(0,1fr)}.toc{position:static}.toc nav{display:flex;flex-wrap:wrap}}
+@media(max-width:700px){
+  .grid,.homehero,.specimen,.topicdirectory,.citygrid {grid-template-columns:1fr}
+  .grid {row-gap:32px}.sect {margin:40px 0}.pagehead,.storyhead {margin:28px 0}
+  .band {align-items:flex-start;flex-direction:column}.interior,.archive-section {padding-bottom:32px}
+  .topic-left {min-width:0}.topic-title {overflow-wrap:anywhere}.topic-row {gap:8px}
+  .footer-legal {padding-inline:var(--margin)}
+}
