@@ -50,7 +50,7 @@ def image(key, mode='card', lazy=True):
     widths=[w for w in (480,720) if (photo_dir/f'{key}-{w}.webp').exists()]
     variants=[f'{assets}floral/{key}-{w}.webp {w}w' for w in widths]
     variants.append(path+' 1536w')
-    sizes={'card':'(max-width:600px) 92vw, (max-width:850px) 46vw, 29vw','hero':'(max-width:600px) 92vw, 53vw','story':'(max-width:850px) 92vw, 790px'}[mode]
+    sizes={'card':'(max-width:600px) 94vw, (max-width:900px) 46vw, 32vw','hero':'(max-width:800px) 94vw, 53vw','story':'(max-width:850px) 94vw, 790px'}[mode]
     priority=' loading="lazy"' if lazy else ' fetchpriority="high"'
     return f'<img src="{path}" srcset="{", ".join(variants)}" sizes="{sizes}" width="1536" height="1024" alt="{esc(info["alt"])}"{priority}>'
 
@@ -81,33 +81,22 @@ def band():
     return '<aside class="band"><div><h2>Журнал в вашей ленте</h2><p>Новые материалы об уходе, цветах и городских встречах.</p></div>'+link(base+'subscribe/','Подключить RSS','btn')+'</aside>'
 
 def header(path):
-    items = [(base, 'Журнал'), ('/catalog/', 'Букеты'), (base + 'cities/', 'Города'), (base + 'search/', 'Поиск')]
-    nav = ''.join(
-        f'<a href="{url}" class="nav-link"'
-        + (' aria-current="page"' if path == url else '') + f'>{label}</a>'
-        for url, label in items
-    )
-    return (f'<header class="container site-header"><a href="/" class="masthead">{esc(brand)}</a>'
-            f'<nav class="site-nav" aria-label="Основная навигация">{nav}</nav></header>')
+    items = [(base, 'Журнал'), (topic_url('gifts'), 'Цветы в подарок'), (topic_url('care'), 'Уход'),
+             (base+'topics/', 'Рубрики'), (base+'cities/', 'Города'), (base+'search/', 'Поиск')]
+    nav = ''.join(f'<a href="{url}" class="nav-link"'
+                  + (' aria-current="page"' if path == url else '') + f'>{label}</a>' for url, label in items)
+    return (f'<header class="site-header"><a class="wordmark" href="/">{esc(brand)}</a>'
+            f'<nav class="main-nav surface" aria-label="Основная навигация"><div data-glass-material="regular" aria-hidden="true"></div>{nav}</nav>'
+            + link('/catalog/', 'Каталог букетов', 'pill-btn pill-outline') + '</header>')
 
 
 def footer():
-    groups = [
-        ('journal', 'Журнал', [(topic_url(k), val[0]) for k, val in topics.items()]),
-        ('bouquets', 'О журнале', [(base+'about/', 'Редакция'), (author_url, 'Авторы'),
-                                 (base+'subscribe/', 'Подписка'), (base+'cities/', 'Города')]),
-        ('about', 'Разделы', [('/catalog/', 'Букеты'), (base+'topics/', 'Рубрики'),
-                             (base+'search/', 'Поиск'), (feed, 'RSS')]),
-    ]
-    columns = []
-    for key, name, items in groups:
-        links = ''.join('<li>'+link(url, label)+'</li>' for url, label in items)
-        columns.append(f'<div class="footer-col footer-col--{key}"><p class="footer-col-head">{name.upper()}</p>'
-                       f'<ul class="footer-links">{links}</ul></div>')
-    return (f'<a href="#top" class="back-to-top">Наверх</a><footer class="container site-footer">'
-            f'<div class="footer-wordmark" aria-hidden="true">{esc(brand)}</div><div class="footer-columns">'
-            + ''.join(columns) + '</div><div class="footer-legal"><span>Демонстрационный цветочный магазин</span>'
-            + link(base+'about/#contacts', 'Обратная связь') + '</div></footer>')
+    groups = [[(base, 'Журнал'), (base+'topics/', 'Рубрики'), (base+'cities/', 'Города'), ('/catalog/', 'Каталог букетов')],
+              [(base+'about/', 'Редакция'), (author_url, 'Авторы'), (base+'subscribe/', 'Подписка'), (feed, 'RSS')]]
+    columns = ''.join('<ul class="footer-list">'+''.join('<li>'+link(u,n)+'</li>' for u,n in group)+'</ul>' for group in groups)
+    return (f'<footer class="site-footer"><div><a class="footer-brand" href="/">{esc(brand)}</a>'
+            f'<p class="footer-tagline">Цветочный журнал</p></div><nav class="footer-nav-cols" aria-label="Разделы сайта">{columns}</nav>'
+            '<div class="footer-legal">Демонстрационный проект<br>'+link(base+'about/#contacts','Обратная связь')+'</div></footer>')
 
 
 def table(rows):
@@ -143,8 +132,8 @@ class Edition:
         canonical='' if error else f'<link rel="canonical" href="{url}">'
         ld=json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('<','\\u003c')
         js=f'<script defer src="{assets}florist.js"></script>' if script else ''
-        robots='<meta name="robots" content="noindex,follow">' if exclude else ''
+        robots='<meta name="robots" content="noindex,follow">' if exclude or error else ''
         if path == base:
-            js += f'<script defer src="{assets}edition/motion.js"></script>'
+            js += f'<script defer src="{assets}liquid/rails.js"></script>'
         main_class = '' if path == base else ' class="container interior"'
-        filename.write_text(f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(fulltitle)}</title><meta name="description" content="{esc(desc)}">{canonical}{robots}<link rel="icon" href="{assets}mark.svg"><link rel="stylesheet" href="{assets}edition/fonts.css"><link rel="stylesheet" href="{assets}edition/layout.css"><link rel="stylesheet" href="{assets}edition/sections.css"><link rel="alternate" type="application/rss+xml" title="Цветочный журнал" href="{feed}"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="{esc(fulltitle)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:type" content="{'article' if article else 'website'}"><meta property="og:url" content="{url}"><meta property="og:image" content="{origin+photo_url(image_key)}"><script type="application/ld+json">{ld}</script>{js}</head><body id="top"><a class="skip" href="#main">К содержанию</a>{header(path)}<main id="main"{main_class}>{body}</main>{footer()}</body></html>''',encoding='utf-8')
+        filename.write_text(f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(fulltitle)}</title><meta name="description" content="{esc(desc)}">{canonical}{robots}<link rel="icon" href="{assets}mark.svg"><link rel="stylesheet" href="{assets}liquid/fonts.css"><link rel="stylesheet" href="{assets}liquid/layout.css"><link rel="stylesheet" href="{assets}liquid/sections.css"><link rel="alternate" type="application/rss+xml" title="Цветочный журнал" href="{feed}"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="{esc(fulltitle)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:type" content="{'article' if article else 'website'}"><meta property="og:url" content="{url}"><meta property="og:image" content="{origin+photo_url(image_key)}"><script type="application/ld+json">{ld}</script><script type="module" src="{assets}liquid/glisse.js"></script>{js}</head><body id="top" data-theme="light"><a class="skip" href="#main">К содержанию</a>{header(path)}<main id="main"{main_class}>{body}</main>{footer()}</body></html>''',encoding='utf-8')

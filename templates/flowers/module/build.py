@@ -9,7 +9,7 @@ import shutil
 from uuid import uuid4
 from urllib.parse import urlencode
 from xml.etree import ElementTree as ET
-from front_page import front
+from front_page import front, subscription
 from journal import (ROOT, Edition, assets, author_url, band, base, brand, cfg, cities, city_grid,
                      city_url, esc, feed, grid, headline, image, intro, link, origin, photos, post,
                      read, table, meta, tag_url, tags, topic_nav, topic_url, topics)
@@ -66,7 +66,7 @@ dest=incoming/assets.strip('/')
 dest.mkdir(parents=True)
 for name in ('florist.js','mark.svg'):
     shutil.copyfile(ROOT/'assets'/name,dest/name)
-for name in ('floral','edition'):
+for name in ('floral','liquid'):
     shutil.copytree(ROOT/'assets'/name,dest/name)
 
 def trail(name,path):
@@ -131,8 +131,8 @@ def story_page(a):
         if i==1 and a.get('palette'):
             body+='<figure class="colorstudy"><div class="colors">'+''.join(f'<span style="background:{esc(raw)}"></span>' for raw,_ in a['palette'])+'</div><figcaption>Палитра слева направо: '+', '.join(esc(name.lower()) for _,name in a['palette'])+'.</figcaption></figure>'
         contents.append(f'<section id="{anchor}"><h2>{esc(s["h"])}</h2>{body}</section>')
-    head=f'<header class="storyhead"><div class="meta">{link(topic_url(topic),tname)}<span class="sep"></span>{esc(a["kind"])}</div><h1>{esc(a["title"])}</h1><p class="summary">{esc(a["lead"])}</p><div class="byline">{link(author_url,cfg["author"])}<time datetime="{a["published"]}">{pretty_date}</time><span>{read_time} мин чтения</span></div></header>'
-    figure='<figure>'+image(visual,'story',False)+f'<figcaption>{esc(info["alt"])}</figcaption></figure>'
+    hero_image=image(visual,'hero',False).replace('<img ', '<img data-glisse-backdrop ',1)
+    head=f'<header class="storyhead"><div class="story-cover"><figure>{hero_image}<figcaption>{esc(info["alt"])}</figcaption></figure></div><div class="story-heading surface"><div data-glass-material="regular" aria-hidden="true"></div><div class="meta">{link(topic_url(topic),tname)}<span class="sep"></span>{esc(a["kind"])}</div><h1>{esc(a["title"])}</h1><p class="summary">{esc(a["lead"])}</p><div class="byline">{link(author_url,cfg["author"])}<time datetime="{a["published"]}">{pretty_date}</time><span>{read_time} мин чтения</span></div></div></header>'
     foot='<aside class="tip"><strong>На заметку</strong><p>'+esc(a['tip'])+'</p></aside>'
     if a.get('source'):
         name,src=a['source']
@@ -153,7 +153,7 @@ def story_page(a):
         if a.get('palette'):params['tones']=', '.join(v for _,v in a['palette'])
         target='/catalog/'+('?' + urlencode(params) if params else '')
         foot+='<p class="buttonline">'+link(target+'#brief','Составить пожелания к букету','btn')+'</p>'
-    page(url,a['title'],a['lead'],'<article>'+head+'<div class="storygrid"><aside class="toc"><strong>В этой статье</strong><nav aria-label="Оглавление">'+''.join(toc)+'</nav></aside><div class="reading">'+figure+''.join(contents)+foot+'</div></div></article>'+tail,blog_trail+[(tname,topic_url(topic)),(a['title'],url)],article=a)
+    page(url,a['title'],a['lead'],'<article>'+head+'<div class="storygrid"><aside class="toc"><strong>В этой статье</strong><nav aria-label="Оглавление">'+''.join(toc)+'</nav></aside><div class="reading">' + ''.join(contents)+foot+'</div></div></article>'+tail,blog_trail+[(tname,topic_url(topic)),(a['title'],url)],article=a)
 
 def journal_index():
     shortnav='<nav class="topicbar" aria-label="Популярные рубрики">'+''.join(link(topic_url(k),topics[k][0]) for k in ('atlas','care','studio','gifts','city'))+link(base+'topics/','Все рубрики · '+str(len(topics)))+'</nav>'
@@ -166,6 +166,7 @@ def journal_index():
         else:body=intro(title,'Выберите статью или откройте рубрику, чтобы читать о конкретной теме.')+shortnav
         archive_class='container archive-section sect' if n==1 else 'sect'
         body+=f'<section class="{archive_class}" id="articles">'+headline('Все материалы',f'<small>{start+1}–{start+len(batch)} из {len(stories)}</small>')+grid(batch)+pager(n,n_pages)+'</section>'
+        if n==1:body+=subscription()
         page(archive_url(n),title,'Гиды по выбору и уходу, мастерская флориста, городские истории и каталог материалов.' if n==1 else f'Материалы {start+1}–{start+len(batch)} из архива цветочного журнала.',body,None if n==1 else trail(title,archive_url(n)),image_key='peony')
     tp=base+'topics/'
     body=intro('Рубрики журнала','Выберите задачу: найти цветок, подготовить подарок, оформить заказ или устроить букет дома.')
@@ -203,7 +204,7 @@ def utility_pages():
     page(author_url,cfg['author'],'Авторы цветочного журнала и их публикации.',intro(cfg['author'],'Коллективная подпись демонстрационного выпуска. В подборках собраны разборы, инструкции, сценарии и ответы на вопросы покупателей.')+link(path,'О подготовке текстов и иллюстраций')+'<section class="sect">'+headline('Публикации редакции',link(base+'search/','Все статьи'))+grid(stories[:6])+'</section>',trail('Авторы',author_url))
     path=base+'subscribe/'
     desc='Новые публикации журнала доступны в открытой RSS-ленте.'
-    page(path,'Подписка по RSS',desc,intro('Подписка по RSS',desc)+'<div class="utility"><h2>Добавить в свою читалку</h2><p>Скопируйте адрес и вставьте в поле добавления ленты в RSS-приложении. При обновлении появятся новые публикации.</p><label>Адрес ленты<input readonly value="'+origin+feed+'"></label><p>'+link(feed,'Открыть RSS','btn')+'</p></div>',trail('Подписка',path))
+    page(path,'Подписка по RSS',desc,intro('Подписка по RSS',desc)+'<div class="utility"><h2>Добавить в свою читалку</h2><p>Скопируйте адрес и вставьте в поле добавления ленты в RSS-приложении. При обновлении появятся новые публикации.</p><label>Адрес ленты<input id="rss-address" readonly value="'+origin+feed+'"></label><div class="feed-copy" data-feed-copy></div><p>'+link(feed,'Открыть RSS','btn')+'</p></div>',trail('Подписка',path))
     path=base+'search/'
     hits=[]
     for a in stories:
