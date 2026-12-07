@@ -1,4 +1,5 @@
 :root {
+  --article-photo-ratio: 1.5;
   --bg-page: #ffffff;
   --bg-card: #f7f5f7;
   --bg-newsletter: #a5819a;
@@ -363,6 +364,7 @@ button {
 }
 
 .carousel-viewport {
+  --carousel-card-width: 380px;
   position: relative;
   overflow: hidden;
   margin-right: -32px;
@@ -377,14 +379,14 @@ button {
 }
 
 .article-card {
-  flex: 0 0 380px;
-  width: 380px;
+  flex: 0 0 var(--carousel-card-width);
+  width: var(--carousel-card-width);
   display: block;
 }
 
 .card-photo-wrap {
-  width: 380px;
-  height: 476px;
+  width: 100%;
+  aspect-ratio: var(--article-photo-ratio);
   border-radius: 8px;
   overflow: hidden;
   background: var(--bg-card);
@@ -471,7 +473,7 @@ button {
 .carousel-controls {
   position: absolute;
   right: 32px;
-  top: 238px;
+  top: calc(var(--carousel-card-width) / var(--article-photo-ratio) / 2);
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
@@ -804,18 +806,9 @@ button {
   }
 
   .carousel-viewport {
+    --carousel-card-width: 270px;
     margin-right: -16px;
     padding-right: 16px;
-  }
-
-  .article-card {
-    flex: 0 0 270px;
-    width: 270px;
-  }
-
-  .card-photo-wrap {
-    width: 270px;
-    height: 330px;
   }
 
   .card-title {
@@ -825,7 +818,6 @@ button {
 
   .carousel-controls {
     right: 16px;
-    top: 165px;
   }
 
   .cities-section {
